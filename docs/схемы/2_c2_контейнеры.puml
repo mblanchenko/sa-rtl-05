@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+
+UpdateElementStyle("person", $bgColor="white", $fontColor="black", $borderColor="black")
+UpdateElementStyle("container", $bgColor="white", $fontColor="black", $borderColor="black")
+UpdateBoundaryStyle($elementName="system", $fontColor="black", $borderColor="black")
+UpdateRelStyle("black", "black")
+
+title Прототип на одном ноутбуке (C2)
+
+Person(user, "Покупатель или поддержка", "Входит под демо-аккаунтом")
+
+System_Boundary(laptop, "Ноутбук на показе") {
+  Container(web, "Страницы магазина", "Браузер", "Карточка, корзина, профиль, журнал, /demo")
+  Container(shop, "Магазин", "Процесс 1, HTTP API", "Вход, права, корзина, журнал, предупреждение")
+  Container(reco, "Сервис рекомендаций", "Процесс 2, HTTP API", "Проверка клиента, фильтры, порядок товаров")
+  ContainerDb(shopdb, "БД магазина", "SQLite", "Товары с ценами, корзины, журнал событий")
+  ContainerDb(recodb, "БД сервиса", "SQLite", "Клиенты, интересы, совместные покупки, правила, выдачи")
+}
+
+Rel(user, web, "Открывает карточку, нажимает «В корзину»")
+Rel(web, shop, "Запросы страниц", "HTTP / JSON")
+Rel(shop, reco, "GET /recommendations, отказ от рекомендаций", "HTTP / JSON, ждёт 300 мс")
+Rel(shop, shopdb, "Читает и пишет", "SQL")
+Rel(reco, recodb, "Читает и пишет", "SQL")
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ParticipantBackgroundColor white
+skinparam ActorBackgroundColor white
+skinparam DatabaseBackgroundColor white
+skinparam sequenceMessageAlign left
+autonumber
+
+title Анна открывает карточку мыла и добавляет губки
+
+actor "Анна" as user
+participant "Магазин" as shop
+participant "Сервис\nрекомендаций" as reco
+database "Журнал\nмагазина" as log
+
+user -> shop : Открыть карточку P-101
+shop --> user : Карточка товара, пока без блока
+shop -> reco : GET /recommendations\n(client_id, channel, screen, product_id, cart_items)
+alt Ответ пришёл за 300 мс
+  reco -> reco : Проверить согласие, отказ и группу
+  alt Показывать нельзя или нечего
+    reco --> shop : 200, пустой items и reason
+    shop -> log : BlockNotShown, причина
+  else Показывать можно
+    reco -> reco : Отфильтровать и отсортировать список
+    reco --> shop : 200, P-102, P-103, P-104
+    shop -> log : BlockShown
+    shop --> user : Блок с названиями и ценами
+    user -> shop : «В корзину» у губок P-102
+    shop -> shop : Проверить наличие
+    alt Товар есть
+      shop -> shop : Добавить в корзину один раз
+      shop -> log : ItemAddedToCart
+      shop --> user : Кнопка «В корзине», счётчик 2
+    else Товар закончился
+      shop --> user : «Товар закончился», корзина прежняя
+    end
+  end
+else Ответа нет 300 мс или пришла ошибка
+  shop -> log : RecommendationTimeout или RecommendationError
+  note over user, shop : Карточка остаётся без блока,\nмыло можно купить
+end
+@enduml

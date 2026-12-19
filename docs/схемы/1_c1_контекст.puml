@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Context>
+LAYOUT_LEFT_RIGHT()
+
+UpdateElementStyle("person", $bgColor="white", $fontColor="black", $borderColor="black")
+UpdateElementStyle("system", $bgColor="white", $fontColor="black", $borderColor="black")
+UpdateElementStyle("external_system", $bgColor="white", $fontColor="black", $borderColor="black")
+UpdateRelStyle("black", "black")
+
+title Сервис рекомендаций и его окружение в пилоте (C1)
+
+Person(client, "Покупатель", "Авторизован, выбирает товары")
+Person(support, "Поддержка", "Следит за сбоями")
+
+System_Ext(shop, "Интернет-магазин", "Карточка товара с новым блоком, корзина, профиль")
+System(reco, "Сервис рекомендаций", "Новый. Отбирает товары для блока")
+System_Ext(campaigns, "Система кампаний", "Цены и акции")
+System_Ext(crm, "CRM", "Согласие, отказ, возраст")
+System_Ext(catalog, "Каталог и остатки", "Категории и наличие")
+System_Ext(dwh, "Аналитическое хранилище", "История покупок и события")
+
+Rel(client, shop, "Открывает карточку, добавляет в корзину")
+Rel(support, shop, "Смотрит журнал и предупреждение")
+Rel(shop, reco, "Запрашивает товары для блока", "sync REST")
+Rel(shop, campaigns, "Берёт цены и акции", "sync REST")
+Rel(shop, dwh, "Отправляет события блока", "async")
+Rel(crm, reco, "Передаёт согласие, отказ, возраст", "async")
+Rel(catalog, reco, "Передаёт наличие и категории", "async")
+Rel(dwh, reco, "Передаёт совместные покупки, интересы, группы", "batch раз в сутки")
+@enduml

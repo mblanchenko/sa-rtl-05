@@ -1,0 +1,69 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ClassBackgroundColor white
+hide circle
+hide methods
+
+title БД сервиса рекомендаций в прототипе
+
+entity "clients" as clients {
+  * client_id : varchar(20) <<PK>>
+  --
+  is_adult : boolean
+  * has_consent : boolean
+  * opt_out : boolean
+  * pilot_group : varchar(10)
+}
+entity "client_interests" as interests {
+  * client_id : varchar(20) <<PK, FK>>
+  * category : varchar(50) <<PK>>
+  --
+}
+entity "products" as products {
+  * product_id : varchar(10) <<PK>>
+  --
+  * category : varchar(50)
+  * is_sensitive : boolean
+  * age_limit : int
+  * in_stock : boolean
+}
+entity "co_purchases" as co {
+  * product_id : varchar(10) <<PK, FK>>
+  * related_product_id : varchar(10) <<PK, FK>>
+  --
+  * frequency : int
+}
+entity "marketing_rules" as rules {
+  * rule_id : varchar(20) <<PK>>
+  --
+  * product_id : varchar(10) <<FK>>
+  * rule_type : varchar(20)
+}
+entity "recommendation_requests" as req {
+  * request_id : uuid <<PK>>
+  --
+  * client_id : varchar(20) <<FK>>
+  * product_id : varchar(10) <<FK>>
+  reason : varchar(20)
+  * created_at : timestamp
+}
+entity "recommendation_items" as items {
+  * request_id : uuid <<PK, FK>>
+  * position : int <<PK>>
+  --
+  * product_id : varchar(10) <<FK>>
+}
+
+clients ||--o{ interests
+clients ||--o{ req
+products ||--o{ co : product_id
+products ||--o{ co : related_product_id
+products ||--o{ rules
+products ||--o{ req
+products ||--o{ items
+req ||--o{ items
+@enduml
