@@ -42,6 +42,17 @@ entity "marketing_rules" as rules {
   --
   * product_id : varchar(10) <<FK>>
   * rule_type : varchar(20)
+  * is_active : boolean
+}
+entity "marketing_rule_changes" as changes {
+  * change_id : uuid <<PK>>
+  --
+  * rule_id : varchar(20) <<FK>>
+  * action : varchar(10)
+  old_value : json
+  * new_value : json
+  * changed_by : varchar(20)
+  * changed_at : timestamp
 }
 entity "recommendation_requests" as req {
   * request_id : uuid <<PK>>
@@ -63,6 +74,7 @@ clients ||--o{ req
 products ||--o{ co : product_id
 products ||--o{ co : related_product_id
 products ||--o{ rules
+rules ||--|{ changes
 products ||--o{ req
 products ||--o{ items
 req ||--o{ items
